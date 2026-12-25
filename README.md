@@ -16,7 +16,7 @@ Open `index.html` in a browser. It needs an internet connection to load the 3D l
 ## Change things
 Everything is in `index.html`:
 - `HEROES`: the fighters' names, colors and extra blocks
-- `ARENAS`: the maps, gravity, slipperiness and number of opponents
+- `ARENAS`: the ten maps, gravity, slipperiness, bounce pads, belts, bosses and the opponents in each round
 - `POWERS`: the plus-shaped power-ups
 
 Progress is saved in the browser on each device. **Start over** on the home screen locks the won fighters and arenas again.
