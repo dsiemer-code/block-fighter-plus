@@ -29,6 +29,7 @@ button:disabled{opacity:.55;cursor:default}
 button.go{background:var(--red);color:#fff;font:400 clamp(24px,4vw,34px)/1 Bungee,Impact,sans-serif;padding:14px 40px}
 .layer{position:absolute;inset:0}
 #home{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(18px,3vh) 16px;text-align:center}
+#ver{position:absolute;left:14px;top:10px;font-size:13px;color:#fff;background:var(--ink);border-radius:6px;padding:2px 8px}
 #dock{width:min(100%,860px);display:grid;gap:12px;justify-items:center}
 #who{background:var(--ink);color:#fff;border-radius:8px;padding:4px 14px}
 #heroes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
@@ -96,13 +97,14 @@ button.go{background:var(--red);color:#fff;font:400 clamp(24px,4vw,34px)/1 Bunge
 <div id="big" hidden></div>
 
 <main id="home" class="layer" hidden>
+  <small id="ver"></small>
   <h1>Block Fighter+</h1>
   <div id="dock">
     <div id="who"></div>
     <div id="heroes"></div>
     <div class="row">
       <div id="place"><button id="prev" aria-label="Previous arena">&#9664;</button><span id="arena"></span><button id="next" aria-label="Next arena">&#9654;</button></div>
-      <button id="diff"></button><button id="snd"></button><button id="full">Full screen</button><button id="reset" hidden>Start over</button>
+      <button id="diff"></button><button id="snd"></button><button id="full">Full screen</button><button id="reset">Start over</button>
     </div>
     <button class="go" id="play">Fight!</button>
   </div>
@@ -391,7 +393,7 @@ function menu(){const open=START+save.won;
  $('heroes').replaceChildren(...HEROES.map((h,i)=>{const b=document.createElement('button');b.append(i<open?icon(h):'?');b.disabled=i>=open;b.setAttribute('aria-pressed',i===save.hero);b.setAttribute('aria-label',h.name+(i>=open?' (locked)':''));b.onclick=()=>{save.hero=i;store();goHome();sfx.grab()};return b}));
  $('who').textContent=HEROES[save.hero].name+(open<8?'. Win arenas to unlock more fighters!':'');
  $('arena').textContent=ARENAS[save.arena].name;$('prev').disabled=save.arena===0;$('next').disabled=save.arena>=Math.min(3,save.won);
- $('diff').textContent=save.easy?'Easy':'Harder';$('snd').textContent=save.snd?'Sound on':'Sound off';$('reset').hidden=save.won===0}
+ $('diff').textContent=save.easy?'Easy':'Harder';$('snd').textContent=save.snd?'Sound on':'Sound off'}
 function startFight(){clearAll();buildArena(save.arena);ended=false;hearts=3;
  me=new Fighter(HEROES[save.hero],0,5,false);F=[me];const pool=HEROES.filter((h,i)=>i!==save.hero&&i!==7).sort(()=>R()-.5);
  const spots=A.bots===2&&!A.boss?[[-4,-3],[3,-4]]:[[-5,0],[5,0],[0,-5]];
@@ -469,6 +471,14 @@ function boot(d){
  scene=new T.Scene();cam=new T.PerspectiveCamera(42,1,.1,140);hemi=new T.HemisphereLight('#fff','#8d8a9a',1.9);sun=new T.DirectionalLight('#fff3d6',2.1);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:1,far:50});sun.shadow.bias=-.002;scene.add(hemi,sun,sun.target);
  parts=new T.InstancedMesh(box,new T.MeshLambertMaterial(),PN);parts.frustumCulled=false;for(let i=0;i<PN;i++){pt.push({i,x:0,y:0,z:0,u:0,v:0,w:0,t:0,m:1,s:0});parts.setColorAt(i,new T.Color('#fff'))}scene.add(parts);
  resize();addEventListener('resize',resize);$('msg').hidden=true;goHome();if(d&&d.fighting)startFight();requestAnimationFrame(frame)}
+/* Self-update: iPads keep old copies, so ask the site for its newest version and reload if it differs.
+   Raise VERSION with every change. Never reloads during a fight. */
+const VERSION=3;$('ver').textContent='Version '+VERSION;
+async function checkUpdate(){if(!/^https?:$/.test(location.protocol))return;
+ try{const t=await (await fetch(location.pathname,{cache:'reload'})).text(),m=t.match(/const VERSION=(\d+)/);
+  if(!m||+m[1]<=VERSION||state!=='home'||sessionStorage.getItem('bf-tried')===m[1])return;
+  sessionStorage.setItem('bf-tried',m[1]);location.reload()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,600);
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({fighting:state==='fight'||state==='count'||state==='pause'}));
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);

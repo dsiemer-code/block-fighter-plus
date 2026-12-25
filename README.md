@@ -20,3 +20,5 @@ Everything is in `index.html`:
 - `POWERS`: the plus-shaped power-ups
 
 Progress is saved in the browser on each device. **Start over** on the home screen locks the won fighters and arenas again.
+
+Raise `VERSION` in `index.html` with every change: devices showing an older version then reload themselves. The version shows in the corner of the home screen.
