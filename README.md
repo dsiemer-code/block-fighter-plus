@@ -19,4 +19,4 @@ Everything is in `index.html`:
 - `ARENAS`: the maps, gravity, slipperiness and number of opponents
 - `POWERS`: the plus-shaped power-ups
 
-Progress is saved in the browser on each device.
+Progress is saved in the browser on each device. **Start over** on the home screen locks the won fighters and arenas again.

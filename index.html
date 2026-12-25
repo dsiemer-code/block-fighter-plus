@@ -102,7 +102,7 @@ button.go{background:var(--red);color:#fff;font:400 clamp(24px,4vw,34px)/1 Bunge
     <div id="heroes"></div>
     <div class="row">
       <div id="place"><button id="prev" aria-label="Previous arena">&#9664;</button><span id="arena"></span><button id="next" aria-label="Next arena">&#9654;</button></div>
-      <button id="diff"></button><button id="snd"></button><button id="full">Full screen</button>
+      <button id="diff"></button><button id="snd"></button><button id="full">Full screen</button><button id="reset" hidden>Start over</button>
     </div>
     <button class="go" id="play">Fight!</button>
   </div>
@@ -391,7 +391,7 @@ function menu(){const open=START+save.won;
  $('heroes').replaceChildren(...HEROES.map((h,i)=>{const b=document.createElement('button');b.append(i<open?icon(h):'?');b.disabled=i>=open;b.setAttribute('aria-pressed',i===save.hero);b.setAttribute('aria-label',h.name+(i>=open?' (locked)':''));b.onclick=()=>{save.hero=i;store();goHome();sfx.grab()};return b}));
  $('who').textContent=HEROES[save.hero].name+(open<8?'. Win arenas to unlock more fighters!':'');
  $('arena').textContent=ARENAS[save.arena].name;$('prev').disabled=save.arena===0;$('next').disabled=save.arena>=Math.min(3,save.won);
- $('diff').textContent=save.easy?'Easy':'Harder';$('snd').textContent=save.snd?'Sound on':'Sound off'}
+ $('diff').textContent=save.easy?'Easy':'Harder';$('snd').textContent=save.snd?'Sound on':'Sound off';$('reset').hidden=save.won===0}
 function startFight(){clearAll();buildArena(save.arena);ended=false;hearts=3;
  me=new Fighter(HEROES[save.hero],0,5,false);F=[me];const pool=HEROES.filter((h,i)=>i!==save.hero&&i!==7).sort(()=>R()-.5);
  const spots=A.bots===2&&!A.boss?[[-4,-3],[3,-4]]:[[-5,0],[5,0],[0,-5]];
@@ -422,7 +422,12 @@ addEventListener('keyup',e=>{keys[e.code]=0});addEventListener('blur',()=>{for(c
 for(const t of ['touchmove','gesturestart','dblclick','contextmenu'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(ac)ac.suspend().catch(()=>{})}else wake()});
 addEventListener('pointerup',wake);
-$('play').onclick=()=>{wake();startFight()};$('pause').onclick=pause;$('c2').onclick=()=>goHome();
+$('play').onclick=()=>{wake();startFight()};$('pause').onclick=pause;
+const homeButton=()=>{$('c2').textContent='Home';$('c2').onclick=()=>goHome()};homeButton();
+// Start over: locks the extra fighters and arenas again; difficulty and sound stay as set
+$('reset').onclick=()=>{screen('done');$('ct').textContent='Start over?';$('cface').hidden=true;$('cp').textContent='This locks the fighters and arenas you have won, so you can earn them again.';
+ $('c1').textContent='Keep them';$('c1').onclick=()=>{homeButton();goHome()};
+ $('c2').textContent='Yes, start over';$('c2').onclick=()=>{save.won=save.hero=save.arena=0;store();homeButton();goHome()}};
 $('prev').onclick=()=>{save.arena--;store();goHome()};$('next').onclick=()=>{save.arena++;store();goHome()};
 $('diff').onclick=()=>{save.easy=!save.easy;store();menu()};$('snd').onclick=()=>{save.snd=!save.snd;store();wake();menu()};
 const doc=document.documentElement;$('full').hidden=!(document.fullscreenEnabled&&doc.requestFullscreen);
