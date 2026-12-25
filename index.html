@@ -663,8 +663,8 @@ function showTip(){const s=me&&me.by?'Tap the buttons fast to escape!':tipOn&&ti
 const HEART='<svg viewBox="0 0 11 10"><path fill="#1d2440" d="M2 0h2v1h3V0h2v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1z"/><path fill="F" d="M2 1h2v1h1v1h1V2h1V1h2v1h1v3H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V2h1z"/></svg>';
 function drawHearts(){$('hearts').innerHTML=[0,1,2].map(i=>HEART.replace('"F"',i<hearts?'"#f0433a"':'"#ffffff88"')).join('');$('hearts').setAttribute('aria-label',hearts+' hearts left')}
 function drawFoes(){$('foes').replaceChildren(...F.filter(f=>f.bot).map(f=>{const c=icon(f.h);if(f.out)c.className='out';return c}));const t=document.createElement('b');t.textContent=`Round ${round+1} of ${A.rounds.length}`;$('foes').prepend(t)}
-function clearAll(){F.forEach(f=>f.remove());F=[];dropItems();clearPlus();plusIn=4;slow=0;clearTimeout(endT);input.x=input.z=0;pt.forEach(p=>p.t=0)}
-function screen(s){state=s;$('songs').hidden=true;$('c2').hidden=false;$('home').hidden=s!=='home';$('make').hidden=s!=='make';$('hud').hidden=!(s==='fight'||s==='count'||s==='over');$('panel').hidden=!(s==='pause'||s==='done');$('big').hidden=s!=='count'}
+function clearAll(){F.forEach(f=>f.remove());F=[];dropItems();clearPlus();plusIn=4;slow=0;clearTimeout(endT);releaseAll();pt.forEach(p=>p.t=0)}
+function screen(s){if(s!=='fight'&&s!=='over')releaseAll();state=s;$('songs').hidden=true;$('c2').hidden=false;$('home').hidden=s!=='home';$('make').hidden=s!=='make';$('hud').hidden=!(s==='fight'||s==='count'||s==='over');$('panel').hidden=!(s==='pause'||s==='done');$('big').hidden=s!=='count'}
 
 let made=null,part='skin';
 const PARTS={skin:'Skin',shirt:'Shirt',leg:'Legs',face:'Face',hat:'Hat',armor:'Armor',back:'Back'};
@@ -715,15 +715,20 @@ function finish(win){if(ended)return;ended=true;state='over';showTip();F.forEach
 function pause(){if(state!=='fight'&&state!=='count')return;const was=state;screen('pause');$('ct').textContent='Paused';$('cface').hidden=true;$('cp').textContent='Music';songList();$('c1').textContent='Keep going';$('c1').onclick=()=>{screen(was);showTip()}}
 
 /* ---------- Controls ---------- */
-const input={x:0,z:0},keys={};let sid=null,sx=0,sy=0;
+let firing=null;const input={x:0,z:0},keys={};let sid=null,sx=0,sy=0;
 const zone=$('stickzone');
-zone.addEventListener('pointerdown',e=>{if(sid!==null)return;sid=e.pointerId;try{zone.setPointerCapture(sid)}catch(_){}const r=zone.getBoundingClientRect();sx=e.clientX;sy=e.clientY;$('stick').style.left=sx-r.left+'px';$('stick').style.top=sy-r.top+'px'});
+zone.addEventListener('pointerdown',e=>{letGo();sid=e.pointerId; // the newest finger always takes over, in case the iPad never reported the last one lifting
+ try{zone.setPointerCapture(sid)}catch(_){}const r=zone.getBoundingClientRect();sx=e.clientX;sy=e.clientY;$('stick').style.left=clamp(sx-r.left,50,Math.max(50,r.width-20))+'px';$('stick').style.top=clamp(sy-r.top,50,Math.max(50,r.height-50))+'px'});
 zone.addEventListener('pointermove',e=>{if(e.pointerId!==sid)return;let x=e.clientX-sx,y=e.clientY-sy;const d=Math.hypot(x,y),m=Math.min(d,54);if(d){x*=m/d;y*=m/d}$('nub').style.transform=`translate(${x}px,${y}px)`;const on=d>9;input.x=on?x/54:0;input.z=on?y/54:0;if(on&&d>30&&state==='fight')step(0)});
 const letGo=e=>{if(e&&e.pointerId!==sid)return;sid=null;input.x=input.z=0;for(const i of ['stick','nub'])$(i).removeAttribute('style')};
 for(const t of ['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(t,letGo);
+// Forget every finger: when a screen changes, the app is left, or no finger is on the glass
+function releaseAll(){letGo();firing=null}
+for(const t of ['touchend','touchcancel'])document.addEventListener(t,e=>{if(!e.touches.length)releaseAll()});
+addEventListener('blur',releaseAll);document.addEventListener('visibilitychange',releaseAll);
 const act={punch(){me.punch();if(tipStep===1&&F.some(f=>f.bot&&f.ko>0))step(1)},grab(){me.grab();if(me.held){step(2)}},jump(){me.jump()}};
 for(const k in act){$(k).addEventListener('pointerdown',e=>{e.preventDefault();wake();if(state==='fight')act[k]()});$(k).addEventListener('keydown',e=>{if(e.key==='Enter'&&state==='fight')act[k]()})}
-let firing=null;$('punch').addEventListener('pointerdown',e=>{firing=e.pointerId;try{$('punch').setPointerCapture(firing)}catch(_){}});for(const t of ['pointerup','pointercancel','lostpointercapture'])$('punch').addEventListener(t,e=>{if(e.pointerId===firing)firing=null});
+$('punch').addEventListener('pointerdown',e=>{firing=e.pointerId;try{$('punch').setPointerCapture(firing)}catch(_){}});for(const t of ['pointerup','pointercancel','lostpointercapture'])$('punch').addEventListener(t,e=>{if(e.pointerId===firing)firing=null});
 const KEYS={KeyJ:'punch',KeyX:'punch',KeyK:'grab',KeyC:'grab',Space:'jump'};
 addEventListener('keydown',e=>{if(e.code==='Escape'){if(state==='pause')$('c1').click();else pause();return}if(state!=='fight'&&state!=='count')return;
  if(/^Arrow|Space/.test(e.code))e.preventDefault();keys[e.code]=1;if(!e.repeat&&KEYS[e.code]&&state==='fight')act[KEYS[e.code]]();if(/^(Arrow|Key[WASD])/.test(e.code)&&state==='fight')step(0)});
@@ -734,6 +739,7 @@ addEventListener('pointerup',wake);
 let spin=null;$('view').addEventListener('pointerdown',e=>{if(state==='make')spin=e.clientX});addEventListener('pointerup',()=>spin=null);addEventListener('pointercancel',()=>spin=null);
 addEventListener('pointermove',e=>{if(spin!==null&&state==='make'){me.yaw+=(e.clientX-spin)*.012;spin=e.clientX}});
 $('edit').onclick=()=>openMaker(save.hero-MADE);
+$('mname').onblur=()=>scrollTo(0,0); // the iPad keyboard can leave the page shifted
 $('mname').oninput=()=>{made.name=$('mname').value.slice(0,14);store()};$('mname').onkeydown=e=>{if(e.key==='Enter')$('mname').blur()};
 $('mrand').onclick=()=>{const n=made.name;Object.assign(made,randomMade(),{name:n});store();dress();drawMaker();sfx.plus()};
 $('mdone').onclick=()=>{$('mname').blur();sfx.win();goHome()};
@@ -765,7 +771,7 @@ function drawMarks(){let n=0;if(state==='fight'&&EXT>=11)for(const f of F){if(!f
   if(m.h!==f.h){m.h=f.h;paintFace(m.lastChild,f.h,false,true)}m.hidden=false;const px=clamp((x+1)/2*W,34,W-34),py=clamp((1-y)/2*H,92,H-34);m.style.transform=`translate(${px-20}px,${py-20}px)`;m.firstChild.style.transform=`rotate(${Math.atan2(-y*H,x*W)}rad)`;n++}
  for(;n<marks.length;n++)marks[n].hidden=true}
 const marks=[];
-function resize(){W=innerWidth||1;H=innerHeight||1;ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();if(A)aimCam(1)}
+function resize(){if(innerWidth!==W){releaseAll();scrollTo(0,0)}W=innerWidth||1;H=innerHeight||1;ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();if(A)aimCam(1)}
 let last=0,acc=0,dpr=1,slowN=0;const STEP=1/60;
 /* Spinning bars and geysers */
 function updateHazards(dt){
@@ -811,7 +817,7 @@ function boot(d){
  resize();addEventListener('resize',resize);$('msg').hidden=true;goHome();if(d&&d.fighting)startFight();requestAnimationFrame(frame)}
 /* Self-update: iPads keep old copies, so ask the site for its newest version and reload if it differs.
    Raise VERSION with every change. Never reloads during a fight. */
-const VERSION=10;$('ver').textContent='Version '+VERSION;
+const VERSION=11;$('ver').textContent='Version '+VERSION;
 async function checkUpdate(){if(!/^https?:$/.test(location.protocol))return;
  try{const t=await (await fetch(location.pathname,{cache:'reload'})).text(),m=t.match(/const VERSION=(\d+)/);
   if(!m||+m[1]<=VERSION||state!=='home'||!$('panel').hidden||sessionStorage.getItem('bf-tried')===m[1])return;
