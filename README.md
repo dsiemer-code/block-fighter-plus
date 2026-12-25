@@ -18,6 +18,7 @@ Everything is in `index.html`:
 - `HEROES`: the fighters' names, colors and extra blocks
 - `ARENAS`: the ten maps, gravity, slipperiness, bounce pads, belts, bosses and the opponents in each round
 - `POWERS`: the plus-shaped power-ups
+- `COLORS`, `EYES`, `MOUTHS`, `HATS`, `BACKS`: the parts in the fighter maker
 
 Progress is saved in the browser on each device. **Start over** on the home screen locks the won fighters and arenas again.
 
