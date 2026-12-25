@@ -1,0 +1,22 @@
+# Block Fighter+
+
+An easy 3D brawler for iPad. Wobbly block fighters punch, grab and throw each other off floating arenas. The last one standing wins.
+
+## Play
+Open `index.html` in a browser. It needs an internet connection to load the 3D library (three.js) and fonts.
+
+| | Touch | Keyboard |
+|---|---|---|
+| Run | Drag on the left side | WASD or arrow keys |
+| Punch | Punch | J or X |
+| Grab / throw | Grab, then Throw | K or C |
+| Jump | Jump | Space |
+| Pause | Pause button | Esc |
+
+## Change things
+Everything is in `index.html`:
+- `HEROES`: the fighters' names, colors and extra blocks
+- `ARENAS`: the maps, gravity, slipperiness and number of opponents
+- `POWERS`: the plus-shaped power-ups
+
+Progress is saved in the browser on each device.
