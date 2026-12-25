@@ -40,7 +40,7 @@ button.go{background:var(--red);color:#fff;font:400 clamp(24px,4vw,34px)/1 Bunge
 #heroes .new{width:auto;padding:0 14px;background:var(--sun)}
 #make{position:absolute;right:16px;top:16px;bottom:16px;width:min(54%,560px);background:var(--paper);border:5px solid var(--ink);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
 #make p{margin:0 0 6px}#make input{font:inherit;font-size:20px;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:10px;height:50px;padding:0 12px;flex:1 1 150px;user-select:text;-webkit-user-select:text;touch-action:manipulation}
-#mtabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#mtabs button{padding:4px 2px;box-shadow:none}#mtabs [aria-pressed=true]{background:var(--ink);color:#fff}
+#mtabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#mtabs button{font-size:16px;padding:4px 0;box-shadow:none}#mtabs [aria-pressed=true]{background:var(--ink);color:#fff}
 #mbody{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;padding:4px}
 .swatches,.looks{display:grid;gap:10px;margin-bottom:14px;grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}.looks{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
 #mbody button{padding:0;aspect-ratio:1;min-height:0;box-shadow:none;overflow:hidden}#mbody [aria-pressed=true]{outline:5px solid var(--red);outline-offset:0}
@@ -79,7 +79,7 @@ button.go{background:var(--red);color:#fff;font:400 clamp(24px,4vw,34px)/1 Bunge
 #songs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;width:100%}#songs button{font-size:16px;padding:4px 6px;box-shadow:none;min-height:46px}#songs [aria-pressed=true]{background:var(--blue);color:#fff}
 #msg{position:absolute;inset:auto 16px 45%;text-align:center;font-size:22px}
 @media(max-width:600px),(max-height:520px){
- #mtabs button{font-size:14px}#make{padding:10px;gap:8px}#make .go{font-size:22px;padding:8px 26px}
+ #mtabs button{font-size:13px;border-width:2px}#make{padding:10px;gap:8px}#make .go{font-size:22px;padding:8px 26px}
  #heroes button{width:42px;height:42px;min-height:0}#heroes{gap:7px}#dock{gap:9px}
  #pads{transform:scale(.72);transform-origin:100% 100%;right:12px;bottom:14px}
  #stick{transform:scale(.8);left:84px;top:calc(100% - 90px)}#hearts svg{width:28px;height:25px}#foes canvas{width:30px;height:30px}#tip{font-size:16px}
@@ -223,11 +223,23 @@ const BACKS={none:[],cape:[['body',0,.22,-.34,.95,1.05,.08,'c'],['body',0,.72,-.
  tail:[['body',0,.2,-.45,.36,.36,.5,'c'],['body',0,.14,-.8,.24,.24,.4,'c'],['body',0,.26,-1.05,.16,.3,.2,'#fff']],
  shell:[['body',0,.38,-.4,.86,.76,.28,'c'],['body',0,.38,-.58,.56,.48,.12,'#fff']],
  sword:[['body',.05,.5,-.36,.16,1.3,.08,'#dfe5ee'],['body',.05,-.05,-.36,.5,.12,.12,'c'],['body',.05,-.24,-.36,.14,.3,.1,'c']]};
+/* Armor covers chest, arms and legs. both() puts a piece on each side */
+const both=(p,x,...b)=>[[p+'L',x,...b],[p+'R',-x,...b]],DARK='#2f3547',STEEL='#dfe5ee',GOLD='#ffd23f';
+const ARMOR={none:[],
+ knight:[['body',0,.44,0,.98,.62,.62,'c'],['body',0,.46,.32,.14,.5,.06,STEEL],['body',0,.08,0,.96,.12,.6,DARK],['body',0,.08,.31,.2,.16,.06,GOLD],...both('arm',.04,-.02,0,.44,.28,.46,'c'),...both('arm',.04,-.15,0,.48,.07,.5,STEEL),...both('arm',0,-.42,0,.36,.24,.36,'c'),...both('leg',0,-.18,0,.43,.26,.44,'c'),...both('leg',0,-.22,.23,.24,.14,.06,STEEL),...both('leg',0,-.44,.03,.44,.13,.48,DARK)],
+ samurai:[['body',0,.62,0,.96,.2,.6,'c'],['body',0,.44,0,1,.14,.64,DARK],['body',0,.3,0,.96,.14,.6,'c'],['body',0,.08,0,1,.12,.64,GOLD],['body',0,-.08,.28,.5,.24,.08,'c'],['body',0,-.08,-.28,.5,.24,.08,'c'],...both('arm',.1,.02,0,.5,.12,.52,'c'),...both('arm',.13,-.12,0,.5,.12,.52,DARK),...both('arm',.16,-.26,0,.46,.12,.5,'c'),...both('leg',0,-.14,0,.44,.16,.44,'c'),...both('leg',0,-.36,.04,.42,.22,.42,DARK)],
+ dragon:[['body',0,.42,0,.98,.66,.62,'c'],['body',0,.6,.32,.5,.12,.06,GOLD],['body',0,.42,.32,.42,.12,.06,GOLD],['body',0,.24,.32,.34,.12,.06,GOLD],...both('arm',.04,0,0,.46,.26,.46,'c'),...both('arm',.12,.2,0,.14,.24,.14,'#fff'),...both('arm',.28,.06,0,.2,.13,.13,'#fff'),...both('arm',0,-.42,0,.37,.24,.37,'c'),...both('leg',0,-.2,0,.43,.3,.43,'c'),...both('leg',0,-.2,.25,.12,.12,.16,'#fff')],
+ space:[['body',0,.42,0,.98,.68,.62,'#eef1f8'],['body',0,.44,.32,.56,.34,.06,DARK],['body',-.14,.48,.36,.14,.14,.04,'c'],['body',.12,.48,.36,.2,.06,.04,'#25f0d0'],['body',.12,.38,.36,.2,.06,.04,GOLD],['body',0,.08,0,1,.1,.64,'c'],...both('arm',.04,0,0,.42,.26,.44,'c'),...both('arm',0,-.4,0,.37,.24,.37,'#eef1f8'),...both('leg',0,-.18,0,.42,.26,.42,'#eef1f8'),...both('leg',0,-.4,.02,.44,.12,.46,'c')],
+ mech:[['body',0,.44,0,1.08,.7,.7,'c'],['body',0,.5,.36,.34,.34,.06,DARK],['body',0,.5,.4,.2,.2,.04,'#25f0d0'],['body',0,.06,0,.8,.14,.6,DARK],...both('arm',.12,.06,0,.58,.42,.6,'c'),...both('arm',.12,.3,0,.34,.1,.34,GOLD),...both('arm',.02,-.4,0,.47,.3,.47,DARK),...both('leg',0,-.18,0,.45,.28,.5,'c'),...both('leg',0,-.42,.06,.46,.16,.58,DARK)],
+ football:[['body',0,.62,0,1.02,.3,.66,'c'],['body',0,.3,0,.94,.36,.58,'c'],['body',-.12,.42,.34,.1,.34,.04,'#fff'],['body',.14,.42,.34,.24,.34,.04,'#fff'],['body',.14,.42,.365,.1,.18,.02,'c'],...both('arm',.08,.04,0,.54,.3,.6,'c'),...both('arm',.08,-.09,0,.55,.06,.61,'#fff'),...both('leg',0,-.2,.2,.32,.24,.1,'#fff'),...both('leg',0,-.46,.03,.41,.1,.46,DARK)]};
+HATS['knight helmet']=[['head',0,.93,0,1.1,.2,1,'c'],['head',.53,.46,-.06,.1,.86,.86,'c'],['head',-.53,.46,-.06,.1,.86,.86,'c'],['head',0,.46,-.48,1.1,.86,.1,'c'],['head',0,.8,.47,1.1,.1,.08,STEEL],['head',0,1.14,-.05,.14,.3,.8,'#f0433a']];
+HATS['samurai helmet']=[['head',0,.94,0,1.12,.22,1.02,'c'],['head',0,1.1,0,.8,.16,.74,'c'],['head',.62,.7,-.1,.2,.36,.8,DARK],['head',-.62,.7,-.1,.2,.36,.8,DARK],['head',0,.5,-.5,1.16,.6,.12,DARK],['head',.24,1.16,.5,.14,.44,.06,GOLD],['head',-.24,1.16,.5,.14,.44,.06,GOLD],['head',0,.98,.52,.5,.14,.06,GOLD]];
+const GUARD=.7; // armor lets this much of a hit through
 const MADE=100,SLOTS=3; // save.hero 100 and up means one the player made
 const NAMES=['Turbo','Blocky','Zip','Thunder','Pixel','Rocket','Biscuit','Max Power','Wobbles','Shadow','Blaze','Captain Boing'];
-const randomMade=()=>({name:pick(NAMES),skin:pick(COLORS),shirt:pick(COLORS),leg:pick(COLORS),eyes:pick(EYES),mouth:pick(MOUTHS),hat:pick(Object.keys(HATS).slice(1)),hatC:pick(COLORS),back:pick(Object.keys(BACKS)),backC:pick(COLORS)});
-function cleanMade(m){const d=randomMade(),o={};if(!m||typeof m!=='object')return d;for(const k in d){const v=m[k];o[k]=(k==='name'?typeof v==='string':k==='eyes'?EYES.includes(v):k==='mouth'?MOUTHS.includes(v):k==='hat'?Object.hasOwn(HATS,v):k==='back'?Object.hasOwn(BACKS,v):COLORS.includes(v))?v:d[k]}o.name=o.name.slice(0,14);return o}
-const build=m=>({name:m.name.trim()||'My fighter',skin:m.skin,shirt:m.shirt,leg:m.leg,eye:'#1d2440',made:m,x:[...HATS[m.hat].map(b=>[...b.slice(0,7),b[7]==='c'?m.hatC:b[7]]),...BACKS[m.back].map(b=>[...b.slice(0,7),b[7]==='c'?m.backC:b[7]])]});
+const randomMade=()=>({name:pick(NAMES),skin:pick(COLORS),shirt:pick(COLORS),leg:pick(COLORS),eyes:pick(EYES),mouth:pick(MOUTHS),hat:pick(Object.keys(HATS).slice(1)),hatC:pick(COLORS),armor:pick(Object.keys(ARMOR)),armorC:pick(COLORS),back:pick(Object.keys(BACKS)),backC:pick(COLORS)});
+function cleanMade(m){const d={...randomMade(),armor:'none'},o={};if(!m||typeof m!=='object')return d;for(const k in d){const v=m[k];o[k]=(k==='name'?typeof v==='string':k==='eyes'?EYES.includes(v):k==='mouth'?MOUTHS.includes(v):k==='hat'?Object.hasOwn(HATS,v):k==='back'?Object.hasOwn(BACKS,v):k==='armor'?Object.hasOwn(ARMOR,v):COLORS.includes(v))?v:d[k]}o.name=o.name.slice(0,14);return o}
+const build=m=>({name:m.name.trim()||'My fighter',skin:m.skin,shirt:m.shirt,leg:m.leg,eye:'#1d2440',made:m,guard:m.armor!=='none',x:[...ARMOR[m.armor].map(b=>[...b.slice(0,7),b[7]==='c'?m.armorC:b[7]]),...HATS[m.hat].map(b=>[...b.slice(0,7),b[7]==='c'?m.hatC:b[7]]),...BACKS[m.back].map(b=>[...b.slice(0,7),b[7]==='c'?m.backC:b[7]])]});
 const heroNow=()=>save.hero>=MADE?build(save.made[save.hero-MADE]):HEROES[save.hero];
 
 /* ---------- Saved progress ---------- */
@@ -273,7 +285,10 @@ function paintMade(b,m,ko){
  if(m.mouth==='teeth')b(5,12,6,2,w),b(7,12,1,2,'#b9c0cc'),b(9,12,1,2,'#b9c0cc');
  if(m.mouth==='tongue')b(8,12,3,3,'#ff5f7f')}
 /* Small flat picture of a hat (from the front) or back item (from behind) */
-function gear(h,back){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),S=back?26:28;
+function armorPic(h){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),S=37,off={body:[0,0],armL:[.62,.66],armR:[-.62,.66],legL:[.24,0],legR:[-.24,0]};
+ const all=[['body',0,.38,0,.9,.76,.54,h.shirt],...both('arm',0,-.3,0,.28,.6,.28,h.shirt),...both('arm',0,-.6,0,.42,.38,.42,h.skin),...both('leg',0,-.25,0,.38,.5,.38,h.leg),...h.x.filter(b=>off[b[0]])].map(b=>[b[1]+off[b[0]][0],b[2]+off[b[0]][1],b[3]+b[6]/2,b[4],b[5],b[7]]).sort((a,b)=>a[2]-b[2]);
+ for(const [x,y,,w,q,f] of all){g.fillStyle='#1d2440';g.fillRect(32+(x-w/2)*S-1,40-(y+q/2)*S-1,w*S+2,q*S+2);g.fillStyle=f;g.fillRect(32+(x-w/2)*S,40-(y+q/2)*S,w*S,q*S)}return c}
+function gear(h,back){h={...h,x:h.x.filter(b=>b[0]==='head'||b[0]==='body')};const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),S=back?26:28;
  const all=[...h.x,['head',0,.43,0,.98,.86,.86,h.skin],['body',0,.38,0,.9,.76,.54,h.shirt]].map(b=>[b[1]*(back?-1:1),b[2]+(b[0]==='head'?.76:0),b[3]*(back?-1:1)+b[6]/2,b[4],b[5],b[7]]).sort((a,b)=>a[2]-b[2]);
  for(const [x,y,z,w,q,f] of all){const o=back?44:76;g.fillStyle='#1d2440';g.fillRect(32+(x-w/2)*S-1,o-(y+q/2)*S-1,w*S+2,q*S+2);g.fillStyle=f;g.fillRect(32+(x-w/2)*S,o-(y+q/2)*S,w*S,q*S)}
  if(!back)g.drawImage(icon(h),32-.49*S,76-(.76+.86)*S,.98*S,.86*S);return c}
@@ -425,7 +440,7 @@ class Fighter{
   for(const o of F){if(o===this||o.out||o.by||o.safe>0)continue;const dx=o.x-this.x,dz=o.z-this.z,d=Math.hypot(dx,dz)||.01;
    if(d>reach+.35*(o.s-1)||Math.abs(o.y-this.y)>1.7||(dx*fx+dz*fz)/d<(w&&w.wide?-.1:.25))continue;
    const sup=this.power==='punch',strong=sup||this.power==='giant';
-   let dmg=this.bot?(o.bot?16:save.easy?9:19):save.easy?34:26;if(w)dmg=w.hurt*(!this.bot?1:o.bot?.5:.4);if(strong)dmg*=2;if(o.boss)dmg*=.5;
+   let dmg=this.bot?(o.bot?16:save.easy?9:19):save.easy?34:26;if(w)dmg=w.hurt*(!this.bot?1:o.bot?.5:.4);if(strong)dmg*=2;if(o.boss)dmg*=.5;if(o.h.guard)dmg*=GUARD;
    const wasKo=o.ko>0;o.dizzy+=dmg;let k=(wasKo?7:3.5+o.dizzy*.03)*(sup?2:strong?1.5:1)*(w?w.push:1)/(o.boss?1.3:1);
    if(this.bot&&!o.bot&&save.easy)k*=.75;
    o.shove(dx/d*k,dz/d*k,wasKo?4:2.6);
@@ -590,7 +605,7 @@ function removeItem(o,bits=14){o.gone=true;if(o.by)o.by.item=null;scene.remove(o
 /* Hurt someone with an item. Opponents' throws are gentle on the player in easy mode */
 function clobber(o,f,dx,dz,k=1){
  const T0=ITEMS[o.type],d=Math.hypot(dx,dz)||.01,soft=o.from&&o.from.bot&&!f.bot&&save.easy?.45:1,was=f.ko>0;
- if(f.held)f.drop();f.dizzy+=T0.hurt*k*soft*(f.boss?.5:1);f.shove(dx/d*T0.push*k*(soft<1?.6:1)/(f.boss?1.3:1),dz/d*T0.push*k*(soft<1?.6:1)/(f.boss?1.3:1),o.type==='bomb'?7*k:T0.up||4);
+ if(f.held)f.drop();f.dizzy+=T0.hurt*k*soft*(f.boss?.5:1)*(f.h.guard?GUARD:1);f.shove(dx/d*T0.push*k*(soft<1?.6:1)/(f.boss?1.3:1),dz/d*T0.push*k*(soft<1?.6:1)/(f.boss?1.3:1),o.type==='bomb'?7*k:T0.up||4);
  if(f.dizzy>=100&&!was){f.knockOut(f.bot?(save.easy?4.2:3.2):(save.easy?1.2:2));say(f.x,f.y+2.6*f.s,f.z,'Dizzy!')}else if(T0.small){if(R()<.22)say(f.x,f.y+2.4*f.s,f.z,pick(T0.words));sfx.boop();return}
  else say(f.x,f.y+2.4*f.s,f.z,o.type==='cat'?pick(['Cat-pow!','Paw!','Me-ow!','Hiss!']):pick(['Crash!','Bonk!','Smash!','Clonk!']));sfx.hit()}
 function explode(o){
@@ -652,7 +667,7 @@ function clearAll(){F.forEach(f=>f.remove());F=[];dropItems();clearPlus();plusIn
 function screen(s){state=s;$('songs').hidden=true;$('c2').hidden=false;$('home').hidden=s!=='home';$('make').hidden=s!=='make';$('hud').hidden=!(s==='fight'||s==='count'||s==='over');$('panel').hidden=!(s==='pause'||s==='done');$('big').hidden=s!=='count'}
 
 let made=null,part='skin';
-const PARTS={skin:'Skin',shirt:'Shirt',leg:'Legs',face:'Face',hat:'Hat',back:'Back'};
+const PARTS={skin:'Skin',shirt:'Shirt',leg:'Legs',face:'Face',hat:'Hat',armor:'Armor',back:'Back'};
 function openMaker(i){save.hero=MADE+i;made=save.made[i];part='skin';store();clearAll();$('mname').value=made.name;screen('make');dress();drawMaker();aimCam(1)}
 function dress(){const yaw=me&&state==='make'&&F[0]===me?me.yaw:0;F.forEach(f=>f.remove());me=new Fighter(build(made),0,3.5,false);me.yaw=yaw;F=[me]}
 function drawMaker(){
@@ -663,6 +678,7 @@ function drawMaker(){
  $('mtabs').replaceChildren(...Object.keys(PARTS).map(k=>{const b=document.createElement('button');b.textContent=PARTS[k];b.setAttribute('aria-pressed',k===part);b.onclick=()=>{part=k;if(state==='make')me.yaw=k==='back'?2.5:0;drawMaker()};return b}));
  $('mbody').replaceChildren(...(part==='face'?[...row('Eyes','looks',EYES.map(v=>look('eyes',v,icon))),...row('Mouth','looks',MOUTHS.map(v=>look('mouth',v,icon)))]
   :part==='hat'?[...row('Hat','looks',Object.keys(HATS).map(v=>look('hat',v,h=>gear(h)))),...colors('Hat color','hatC')]
+  :part==='armor'?[...row('Armor makes hits weaker','looks',Object.keys(ARMOR).map(v=>look('armor',v,armorPic))),...colors('Armor color','armorC')]
   :part==='back'?[...row('On the back','looks',Object.keys(BACKS).map(v=>look('back',v,h=>gear(h,true)))),...colors('Color','backC')]
   :colors(PARTS[part]+' color',part)));
  $('mdel').textContent='Delete'}
@@ -795,7 +811,7 @@ function boot(d){
  resize();addEventListener('resize',resize);$('msg').hidden=true;goHome();if(d&&d.fighting)startFight();requestAnimationFrame(frame)}
 /* Self-update: iPads keep old copies, so ask the site for its newest version and reload if it differs.
    Raise VERSION with every change. Never reloads during a fight. */
-const VERSION=9;$('ver').textContent='Version '+VERSION;
+const VERSION=10;$('ver').textContent='Version '+VERSION;
 async function checkUpdate(){if(!/^https?:$/.test(location.protocol))return;
  try{const t=await (await fetch(location.pathname,{cache:'reload'})).text(),m=t.match(/const VERSION=(\d+)/);
   if(!m||+m[1]<=VERSION||state!=='home'||!$('panel').hidden||sessionStorage.getItem('bf-tried')===m[1])return;

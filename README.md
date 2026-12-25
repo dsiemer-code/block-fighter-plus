@@ -22,7 +22,7 @@ Everything is in `index.html`:
 - `WEAPONS`: toy weapons that lie around the levels
 - `SONGS` and `MIX`: the music, and which tune each map gets
 - Level size: `size` on an arena, or the default stretch just below `ARENAS`
-- `COLORS`, `EYES`, `MOUTHS`, `HATS`, `BACKS`: the parts in the fighter maker
+- `COLORS`, `EYES`, `MOUTHS`, `HATS`, `ARMOR`, `BACKS`: the parts in the fighter maker
 
 Progress is saved in the browser on each device. **Start over** on the home screen locks the won fighters and arenas again.
 
