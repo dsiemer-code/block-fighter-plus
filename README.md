@@ -16,10 +16,11 @@ Open `index.html` in a browser. It needs an internet connection to load the 3D l
 ## Change things
 Everything is in `index.html`:
 - `HEROES`: the fighters' names, colors and extra blocks
-- `ARENAS`: the ten maps, gravity, slipperiness, bounce pads, belts, bosses and the opponents in each round
+- `ARENAS`: the maps, gravity, slipperiness, bounce pads, belts, spinning bars, geysers, bosses and the opponents in each round
 - `POWERS`: the plus-shaped power-ups
 - `ITEMS`: crates, barrels, bombs and balls to throw
 - `WEAPONS`: toy weapons that lie around the levels
+- `SONGS` and `MIX`: the music, and which tune each map gets
 - Level size: `size` on an arena, or the default stretch just below `ARENAS`
 - `COLORS`, `EYES`, `MOUTHS`, `HATS`, `BACKS`: the parts in the fighter maker
 
